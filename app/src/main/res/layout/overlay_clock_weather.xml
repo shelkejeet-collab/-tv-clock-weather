@@ -5,10 +5,10 @@
     android:background="@drawable/bg_overlay_card"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="10dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="10dp">
+    android:paddingStart="6dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="4dp">
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -19,8 +19,12 @@
             android:id="@+id/tvClock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:shadowColor="#CC000000"
+            android:shadowDx="1"
+            android:shadowDy="2"
+            android:shadowRadius="6"
             android:text="08:00 PM"
-            android:textColor="#F8FAFC"
+            android:textColor="#FFFFFF"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -28,17 +32,21 @@
             android:id="@+id/tvDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:shadowColor="#CC000000"
+            android:shadowDx="1"
+            android:shadowDy="1"
+            android:shadowRadius="5"
             android:text="शुक्र, 25 डिसें"
-            android:textColor="#94A3B8"
+            android:textColor="#E2E8F0"
             android:textSize="11sp" />
     </LinearLayout>
 
     <View
         android:layout_width="1dp"
-        android:layout_height="34dp"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="14dp"
-        android:background="#4094A3B8" />
+        android:layout_height="30dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:background="#66FFFFFF" />
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -50,9 +58,13 @@
             android:id="@+id/tvWeatherIcon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="6dp"
+            android:shadowColor="#CC000000"
+            android:shadowDx="1"
+            android:shadowDy="2"
+            android:shadowRadius="6"
             android:text="⛅"
-            android:textSize="26sp" />
+            android:textSize="24sp" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -63,8 +75,12 @@
                 android:id="@+id/tvTemp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:shadowColor="#CC000000"
+                android:shadowDx="1"
+                android:shadowDy="2"
+                android:shadowRadius="6"
                 android:text="--°C"
-                android:textColor="#38BDF8"
+                android:textColor="#FFFFFF"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -72,8 +88,12 @@
                 android:id="@+id/tvCity"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:shadowColor="#CC000000"
+                android:shadowDx="1"
+                android:shadowDy="1"
+                android:shadowRadius="5"
                 android:text="शेवगाव"
-                android:textColor="#CBD5E1"
+                android:textColor="#E2E8F0"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
