@@ -1,4 +1,3 @@
-
 name: Build Android TV APK
 
 on:
@@ -23,11 +22,12 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Cache debug keystore
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: tv-clock-debug-keystore-v1
+
+      - name: Restore permanent debug keystore
+        run: |
+          mkdir -p ~/.android
+          echo "${{ secrets.DEBUG_KEYSTORE_BASE64 }}" | base64 --decode > ~/.android/debug.keystore
+
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
