@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -26,11 +27,22 @@ import java.util.concurrent.Executors
 class OverlayWidgetService : Service() {
 
     companion object {
+        const val PREFS_NAME = "tv_overlay_prefs"
+        const val KEY_CORNER = "last_corner"
+        const val KEY_FONT_SCALE = "font_scale"
+        const val KEY_LANG = "app_lang"
+
         const val EXTRA_CORNER = "extra_corner"
+        const val EXTRA_FONT_SCALE = "extra_font_scale"
+        const val EXTRA_LANG = "extra_lang"
+
         const val CORNER_TR = "tr"
         const val CORNER_TL = "tl"
         const val CORNER_BR = "br"
         const val CORNER_BL = "bl"
+
+        const val LANG_MR = "mr"
+        const val LANG_EN = "en"
 
         private const val CHANNEL_ID = "tv_overlay_channel"
         private const val NOTIF_ID = 101
@@ -47,7 +59,7 @@ class OverlayWidgetService : Service() {
 
     private val clockRunnable = object : Runnable {
         override fun run() {
-            updateClock()
+            updateClockAndLabels()
             mainHandler.postDelayed(this, 1000L)
         }
     }
@@ -89,25 +101,37 @@ class OverlayWidgetService : Service() {
 
         windowManager.addView(overlayView, params)
 
-        val savedCorner = getSharedPreferences("tv_overlay_prefs", MODE_PRIVATE)
-            .getString("last_corner", CORNER_TR) ?: CORNER_TR
-        moveToCorner(savedCorner)
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        moveToCorner(prefs.getString(KEY_CORNER, CORNER_TR) ?: CORNER_TR)
+        applyFontScale(prefs.getFloat(KEY_FONT_SCALE, 1.0f))
+        updateClockAndLabels()
 
         mainHandler.post(clockRunnable)
         mainHandler.post(weatherRunnable)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+
         intent?.getStringExtra(EXTRA_CORNER)?.let { corner ->
             moveToCorner(corner)
+        }
+        if (intent?.hasExtra(EXTRA_FONT_SCALE) == true) {
+            val scale = intent.getFloatExtra(EXTRA_FONT_SCALE, 1.0f).coerceIn(0.6f, 2.0f)
+            prefs.edit().putFloat(KEY_FONT_SCALE, scale).apply()
+            applyFontScale(scale)
+        }
+        intent?.getStringExtra(EXTRA_LANG)?.let { lang ->
+            prefs.edit().putString(KEY_LANG, lang).apply()
+            updateClockAndLabels()
         }
         return START_STICKY
     }
 
     private fun moveToCorner(corner: String) {
-        getSharedPreferences("tv_overlay_prefs", MODE_PRIVATE)
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
             .edit()
-            .putString("last_corner", corner)
+            .putString(KEY_CORNER, corner)
             .apply()
 
         params.gravity = when (corner) {
@@ -119,12 +143,32 @@ class OverlayWidgetService : Service() {
         windowManager.updateViewLayout(overlayView, params)
     }
 
-    private fun updateClock() {
+    private fun applyFontScale(scale: Float) {
+        overlayView.findViewById<TextView>(R.id.tvClock)
+            .setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f * scale)
+        overlayView.findViewById<TextView>(R.id.tvDate)
+            .setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f * scale)
+        overlayView.findViewById<TextView>(R.id.tvWeatherIcon)
+            .setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f * scale)
+        overlayView.findViewById<TextView>(R.id.tvTemp)
+            .setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f * scale)
+        overlayView.findViewById<TextView>(R.id.tvCity)
+            .setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f * scale)
+        windowManager.updateViewLayout(overlayView, params)
+    }
+
+    private fun updateClockAndLabels() {
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        val isEnglish = prefs.getString(KEY_LANG, LANG_MR) == LANG_EN
         val now = Date()
-        val timeFmt = SimpleDateFormat("hh:mm a", Locale.getDefault())
-        val dateFmt = SimpleDateFormat("EEE, d MMM", Locale("mr", "IN"))
+
+        val timeFmt = SimpleDateFormat("hh:mm a", Locale.ENGLISH)
+        val dateLocale = if (isEnglish) Locale.ENGLISH else Locale("mr", "IN")
+        val dateFmt = SimpleDateFormat("EEE, d MMM", dateLocale)
+
         overlayView.findViewById<TextView>(R.id.tvClock).text = timeFmt.format(now)
         overlayView.findViewById<TextView>(R.id.tvDate).text = dateFmt.format(now)
+        overlayView.findViewById<TextView>(R.id.tvCity).text = if (isEnglish) "Shevgaon" else "शेवगाव"
     }
 
     private fun fetchWeather() {
@@ -173,7 +217,7 @@ class OverlayWidgetService : Service() {
             )
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
             val notif = Notification.Builder(this, CHANNEL_ID)
-                .setContentTitle("TV Clock & Weather चालू आहे")
+                .setContentTitle("TV Clock & Weather active")
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .build()
             startForeground(NOTIF_ID, notif)
