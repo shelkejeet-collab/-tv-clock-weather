@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "TvClockWeather"
+rootProject.name = "FastTVLauncher"
 include(":app")

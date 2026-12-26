@@ -3,16 +3,23 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val tmdbKey = (System.getenv("TMDB_API_KEY") ?: "").replace("\"", "")
+
 android {
-    namespace = "com.example.tvclockweather"
+    namespace = "com.example.fasttvlauncher"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.tvclockweather"
+        applicationId = "com.example.fasttvlauncher"
         minSdk = 26
         targetSdk = 34
-       versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "1.0"
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "3").toInt()
+        versionName = "2.1"
+        buildConfigField("String", "TMDB_API_KEY", "\"$tmdbKey\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
@@ -33,4 +40,7 @@ android {
 
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
+    implementation("androidx.media3:media3-ui:1.4.1")
 }
